@@ -313,8 +313,8 @@ def song(
     detail: bool = typer.Option(
         False,
         "--detail",
-        help="Add genre_name, language_name, company and publish_time (one extra call per song). "
-        "Asking for any of those, or intro or trans_name, in --fields does the same.",
+        help="Add genre_name, language_name, company and publish_time (one extra call per song; genre_name "
+        "alone is free in --fields). Asking for any other of those, or intro or trans_name, does the same.",
     ),
     fields: str | None = _fields_option(),
 ) -> None:

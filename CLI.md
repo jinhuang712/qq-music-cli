@@ -81,7 +81,7 @@ qqmusic [--compact] [--version] <命令> [参数] [选项]
 | `comment_count`                                                                 | 所有输出歌曲的命令             | 每 10 首歌 1 次请求            |
 | `listen_count`、`desc`                                                          | `playlists`、`faved playlists` | 每 10 个歌单 1 次请求          |
 | `tags`                                                                          | `faved playlists`              | 同上                           |
-| `genre_name`、`language_name`、`company`、`publish_time`、`intro`、`trans_name` | `song`                         | 每首歌 1 次请求，同 `--detail` |
+| `language_name`、`company`、`publish_time`、`intro`、`trans_name` | `song`                         | 每首歌 1 次请求，同 `--detail` |
 
 ### 指定歌曲
 
@@ -156,6 +156,7 @@ qqmusic [--compact] [--version] <命令> [参数] [选项]
 | `release_date`  |      | 发行日期                                    |
 | `language`      |      | 语种数字代码                                |
 | `genre`         |      | 流派数字代码                                |
+| `genre_name`    |      | 按内置码表翻译的流派名，未知代码为 `null`   |
 | `vip`           |      | 播放是否需要 VIP                            |
 | `bpm`           |      | 每分钟节拍数，没有为 `null`                 |
 | `mv`            |      | MV 的 vid，没有为 `null`                    |
@@ -169,7 +170,6 @@ qqmusic [--compact] [--version] <命令> [参数] [选项]
 
 | 字段            | 默认             | 含义     |
 | --------------- | ---------------- | -------- |
-| `genre_name`    | 加 `--detail` 时 | 流派名   |
 | `language_name` | 加 `--detail` 时 | 语种名   |
 | `company`       | 加 `--detail` 时 | 唱片公司 |
 | `publish_time`  | 加 `--detail` 时 | 发行时间 |
@@ -327,7 +327,9 @@ qqmusic login [--wechat] [--cookie-file <文件>] [--ui | --no-ui] [--timeout <�
 | `<歌曲>...` | 见「指定歌曲」                                     |                                          |
 | `--stdin`   | 另从 stdin 读                                      | 关                                       |
 | `--detail`  | 加 `genre_name,language_name,company,publish_time` | 关                                       |
-| `--fields`  | 点名 `genre_name` 等详情字段，效果同 `--detail`    | `id,mid,type,name,artist,album,duration` |
+| `--fields`  | 点名 `language_name` 等详情字段，效果同 `--detail` | `id,mid,type,name,artist,album,duration` |
+
+加 `--detail` 时，`genre_name` 改用详情接口返回的文字；接口给空时退回内置码表。
 
 输出：歌曲数组，顺序同输入。找不到的歌：退出码 2，`unknown song(s)`。
 

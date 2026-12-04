@@ -128,6 +128,7 @@ def test_song_normaliser_realistic():
     assert s["album"] == {"id": 8220, "mid": "000MkMni19ClKG", "name": "叶惠美"}
     assert s["duration"] == 269
     assert s["release_date"] == "2003-07-31"
+    assert s["genre"] == 1 and s["genre_name"] == "Pop"
     assert s["vip"] is True
     json.dumps(s)
 
@@ -183,5 +184,8 @@ def test_song_detail_and_project():
     }
     d = models.song_detail(raw)
     assert d["genre_name"] == "Pop, Rock" and d["language_name"] == "国语" and d["company"] is None
+    # An empty genre in the detail call falls back to the table; unknown codes stay None.
+    assert models.song_detail({"track_info": {"id": 1, "genre": 22}, "info": {}})["genre_name"] == "Electronica"
+    assert models.song_detail({"track_info": {"id": 1, "genre": 70}, "info": {}})["genre_name"] is None
     assert models.project({"a": 1, "b": 2}, ["a", "z"]) == {"a": 1, "z": None}
     assert models.project({"a": 1}, None) == {"a": 1}

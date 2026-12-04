@@ -23,12 +23,37 @@ QUALITY_FILES = (("320k", "size_320mp3"), ("flac", "size_flac"), ("hires", "size
 SONG_DEFAULT = ("id", "mid", "type", "name", "artist", "album", "duration")
 SONG_FIELDS = (
     *SONG_DEFAULT,
-    *("title", "subtitle", "singers", "release_date", "language", "genre", "vip"),
+    *("title", "subtitle", "singers", "release_date", "language", "genre", "genre_name", "vip"),
     *("bpm", "mv", "qualities", "track_no", "cover", "url"),
 )
 # Only `qqmusic song` has these: each needs one more call per song (`get_song_detail_yqq`).
-SONG_DETAIL_FIELDS = ("genre_name", "language_name", "company", "publish_time", "intro", "trans_name")
-SONG_DETAIL_DEFAULT = SONG_DETAIL_FIELDS[:4]  # what `--detail` adds
+SONG_DETAIL_FIELDS = ("language_name", "company", "publish_time", "intro", "trans_name")
+SONG_DETAIL_DEFAULT = ("genre_name", *SONG_DETAIL_FIELDS[:3])  # what `--detail` adds
+# Song `genre` code -> the name `get_song_detail_yqq` gives for it. QQ publishes no such table: the detail call
+# returns only the name (under a different id), so each pair was read off a sample song (checked live).
+# Codes 65, 66 and 70 exist, but their sample songs had an empty genre in the detail call too.
+GENRE_NAMES: dict[Any, str] = {
+    1: "Pop",
+    3: "Jazz",
+    12: "Other",
+    15: "Blues",
+    19: "Country",
+    20: "Dance",
+    21: "Easy Listening",
+    22: "Electronica",
+    23: "Folk",
+    27: "Latin",
+    31: "New Age",
+    33: "R&B",
+    34: "Rap/Hip Hop",
+    36: "Rock",
+    37: "Soundtrack",
+    39: "World Music",
+    42: "Indie",
+    50: "Alternative",
+    58: "Singer Songwriter",
+    59: "Soul",
+}
 PLAYLIST_DEFAULT = ("dir_id", "tid", "name", "song_count", "liked", "public", "tags", "created_at", "updated_at")
 # Read one `uniform_get_Dissinfo` call per playlist, so they are fetched only when asked for.
 PLAYLIST_EXTRA_FIELDS = ("listen_count", "desc")
@@ -80,6 +105,7 @@ def song(raw: dict[str, Any]) -> dict[str, Any]:
         "release_date": raw.get("time_public") or album.get("time_public") or None,
         "language": raw.get("language"),
         "genre": raw.get("genre"),
+        "genre_name": GENRE_NAMES.get(raw.get("genre")),
         "vip": bool(pay.get("pay_play")),
         "bpm": raw.get("bpm") or None,
         "mv": (raw.get("mv") or {}).get("vid") or None,
@@ -197,7 +223,7 @@ def song_detail(raw: dict[str, Any]) -> dict[str, Any]:
 
     out = song(raw.get("track_info") or {})
     out.update(
-        genre_name=", ".join(values("genre")) or None,
+        genre_name=", ".join(values("genre")) or out["genre_name"],
         language_name=", ".join(values("lan")) or None,
         company=", ".join(values("company")) or None,
         publish_time=", ".join(values("pub_time")) or None,
