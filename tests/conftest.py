@@ -123,6 +123,7 @@ class FakeQQMusic:
         self._next_tid = 7001
         self.calls: list[tuple[str, str, dict[str, Any]]] = []
         self.max_visible: int | None = None  # server stops returning songs after this many (hasmore=0)
+        self.refuse_liked_writes = False  # answer 80105 to unsigned adds/removes on 我喜欢, as the real one does
         self.add_playlist("我喜欢", dir_id=201, tid=5001)
         self.followed_singers = [
             {"Name": f"Singer {i}", "MID": f"SMID{i:010d}", "FanNum": 1000 + i} for i in range(250)
@@ -290,6 +291,8 @@ class FakeQQMusic:
         return {"result": {"dirId": p["dirId"]}}
 
     def rpc_AddSonglist(self, p):
+        if self.refuse_liked_writes and p["dirId"] == 201:
+            raise SlotError(80105)
         pl = self.by_dir(p["dirId"])
         items = []
         for s in p["v_songInfo"]:
@@ -300,6 +303,8 @@ class FakeQQMusic:
         return {"result": {"dirId": p["dirId"], "songlist": items}}
 
     def rpc_DelSonglist(self, p):
+        if self.refuse_liked_writes and p["dirId"] == 201:
+            raise SlotError(80105)
         pl = self.by_dir(p["dirId"])
         removed = 0
         for s in p["v_songInfo"]:

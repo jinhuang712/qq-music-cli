@@ -29,8 +29,8 @@ qqmusic [--compact] [--version] <命令> [参数] [选项]
 | `delete`    | 删除歌单                         | 是                       | 是     |
 | `add`       | 往歌单加歌                       | 是                       | 是     |
 | `remove`    | 从歌单删歌                       | 是                       | 是     |
-| `like`      | 加到「我喜欢」                   | 是                       | 是     |
-| `unlike`    | 从「我喜欢」删除                 | 是                       | 是     |
+| `like`      | 加到「我喜欢」（当前不可用）     | 是                       | 是     |
+| `unlike`    | 从「我喜欢」删除（当前不可用）   | 是                       | 是     |
 | `fav`       | 收藏别人的歌单或专辑             | 是                       | 是     |
 | `unfav`     | 取消收藏                         | 是                       | 是     |
 | `runs`      | 写操作记录                       | 否                       |        |
@@ -544,6 +544,8 @@ stdout 输出：
 ### `qqmusic like [<歌曲>...]` / `qqmusic unlike [<歌曲>...]`
 
 `add liked ...` / `remove liked ...` 的简写，选项只有 `--stdin`、`--dry-run`；一定回读核对。输出同 `add` / `remove`。
+
+**当前不可用**：实测（2026-12-04）服务器对「我喜欢」的无签名写入返回 80105，加歌和删歌都一样；`--dry-run` 不受影响。退出码 1，报错里说明原因。别的歌单的 `add`、`remove` 不受影响。要改「我喜欢」，请在 QQ 音乐 App 或 y.qq.com 上操作。原因见 HOW-IT-WORKS.md。
 
 ### `qqmusic fav <kind> <项>...` / `qqmusic unfav <kind> <项>...`
 

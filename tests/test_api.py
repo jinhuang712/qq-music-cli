@@ -258,6 +258,24 @@ def test_add_to_liked(lib, server, new_run):
     assert ids_in(server, "我喜欢") == IDS[:3]
 
 
+@pytest.mark.parametrize("op", ["add_songs", "remove_songs"])
+def test_liked_write_refused_says_why(lib, server, new_run, op):
+    if op == "remove_songs":
+        server.by_dir(201)["songs"].extend(IDS[:2])  # only songs that are present reach the server
+    server.refuse_liked_writes = True
+    liked = lib.resolve_playlist("liked")
+    with pytest.raises(ApiError, match="signed and encrypted") as caught:
+        getattr(lib, op)(liked, refs(IDS[:2]), run=new_run())
+    assert caught.value.code == 80105
+
+
+def test_other_playlist_write_unaffected_by_liked_refusal(lib, server, new_run):
+    server.refuse_liked_writes = True
+    server.add_playlist("P")
+    lib.add_songs(lib.resolve_playlist("P"), refs(IDS[:2]), run=new_run())
+    assert ids_in(server, "P") == IDS[:2]
+
+
 # -- remove_songs ---------------------------------------------------------------------------------
 
 

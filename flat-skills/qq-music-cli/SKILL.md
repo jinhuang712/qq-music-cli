@@ -83,7 +83,7 @@ command -v qqmusic && qqmusic --compact status
 | 新建歌单（同名歌单已存在时，直接返回那一个）                                                       | `qqmusic create "通勤"`                                                                                               |
 | 加歌（已在歌单里的会跳过，每批 20 首，写完回读核对）                                               | `qqmusic add "通勤" 97773 0039MnYb0qxYhV`                                                                             |
 | 删歌                                                                                               | `qqmusic remove "通勤" 97773`                                                                                         |
-| 加红心、取消红心                                                                                   | `qqmusic like 97773`、`qqmusic unlike 97773`                                                                          |
+| 加红心、取消红心（服务器目前拒绝，返回 80105，见 concepts.md）                                     | `qqmusic like 97773`、`qqmusic unlike 97773`                                                                          |
 | 删除歌单（歌曲列表会先存档，可以撤销）                                                             | `qqmusic delete "通勤" --yes`                                                                                         |
 | 收藏、取消收藏别人的歌单（按 `tid`）或专辑（按 mid），可以撤销                                     | `qqmusic fav playlist 7001`、`qqmusic unfav album 000MkMni19ClKG`                                                     |
 | 给歌单改名、改简介、设成私密或公开、换封面（没提到的保持不变，可以撤销）                           | `qqmusic edit "通勤" --name "上班路上" --desc "早高峰听"`、`--private`、`--public`、`--cover <图片文件>`              |

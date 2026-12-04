@@ -32,6 +32,12 @@ WEB_COMM |= {"format": "json", "inCharset": UTF8, "outCharset": UTF8}
 AUTH_CODES = {1000, 104400, 104401}
 RISK_CODES = {2001}
 SIGN_REQUIRED_CODE = 2000
+# Answer to an unsigned add or remove on 我喜欢 (measured 2026-12-04); other playlists accept the same call.
+LIKED_REFUSED_CODE = 80105
+LIKED_REFUSED_HINT = (
+    "the server refused the change (code 80105), seen when changing 我喜欢: y.qq.com sends its writes signed "
+    "and encrypted (AG-1) and this client does not; change 我喜欢 in the QQ Music app or on y.qq.com"
+)
 
 Call = tuple[str, str, dict[str, Any]]
 
@@ -140,6 +146,8 @@ class Client:
             return RiskControlError(text, code=code, **where)
         if code == SIGN_REQUIRED_CODE:
             return ApiError("server requires a signed request (code 2000)", code=code, **where)
+        if code == LIKED_REFUSED_CODE:
+            return ApiError(LIKED_REFUSED_HINT, code=code, **where)
         server_msg = data.get("msg") if isinstance(data, dict) else None
         return ApiError(server_msg or f"API error code {code}", code=code, data=data, **where)
 
