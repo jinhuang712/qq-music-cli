@@ -156,7 +156,7 @@ qqmusic [--compact] [--version] <命令> [参数] [选项]
 | `release_date`  |      | 发行日期                                    |
 | `language`      |      | 语种数字代码                                |
 | `genre`         |      | 流派数字代码                                |
-| `genre_name`    |      | 按内置码表翻译的流派名，未知代码为 `null`   |
+| `genre_name`    |      | 流派名，查自数据目录的 `genres.json`；遇到新代码时查一首样本歌的详情补上，查不到为 `null` |
 | `vip`           |      | 播放是否需要 VIP                            |
 | `bpm`           |      | 每分钟节拍数，没有为 `null`                 |
 | `mv`            |      | MV 的 vid，没有为 `null`                    |
@@ -329,7 +329,7 @@ qqmusic login [--wechat] [--cookie-file <文件>] [--ui | --no-ui] [--timeout <�
 | `--detail`  | 加 `genre_name,language_name,company,publish_time` | 关                                       |
 | `--fields`  | 点名 `language_name` 等详情字段，效果同 `--detail` | `id,mid,type,name,artist,album,duration` |
 
-加 `--detail` 时，`genre_name` 改用详情接口返回的文字；接口给空时退回内置码表。
+加 `--detail` 时，`genre_name` 改用详情接口返回的文字，并顺手记进 `genres.json`；接口给空时退回码表。
 
 输出：歌曲数组，顺序同输入。找不到的歌：退出码 2，`unknown song(s)`。
 

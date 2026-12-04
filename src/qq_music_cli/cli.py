@@ -19,6 +19,7 @@ from .api import SEARCH_TYPES, Library
 from .auth import CredentialStore, credential_from_cookies, parse_cookie_text
 from .client import Client
 from .errors import AuthError, QQMusicError, UsageError
+from .extras import with_extras, with_genre_names
 from .login_ui import LoginPage
 from .models import project, read_song_refs, parse_song_ref, select_fields
 from .paths import data_dir, exports_dir
@@ -62,15 +63,6 @@ def _song_fields(
     spec: str | None, default: tuple[str, ...] = models.SONG_DEFAULT, extra: tuple[str, ...] = ()
 ) -> list[str]:
     return select_fields(spec, default, (*models.SONG_FIELDS, *extra, *models.SONG_COUNT_FIELDS))
-
-
-def _with_comment_counts(lib: Library, songs: list[dict[str, Any]], keep: list[str]) -> list[dict[str, Any]]:
-    """Fill `comment_count` only when asked for: it costs one request per 10 songs."""
-    if "comment_count" in keep and songs:
-        counts = lib.comment_counts("song", [s["id"] for s in songs])
-        for s in songs:
-            s["comment_count"] = counts.get(str(s["id"]))
-    return songs
 
 
 def _stdin_text(use_stdin: bool) -> str | None:
@@ -255,7 +247,7 @@ def show(
     lib = _library()
     pl = lib.resolve_playlist(playlist, own=False)
     result = lib.playlist_songs(pl["tid"], offset=offset, limit=limit)
-    result["songs"] = [project(s, keep) for s in _with_comment_counts(lib, result["songs"], keep)]
+    result["songs"] = [project(s, keep) for s in with_extras(lib, result["songs"], keep)]
     emit(result)
 
 
@@ -314,7 +306,7 @@ def song(
         False,
         "--detail",
         help="Add genre_name, language_name, company and publish_time (one extra call per song; genre_name "
-        "alone is free in --fields). Asking for any other of those, or intro or trans_name, does the same.",
+        "alone comes from genres.json). Asking for any other of those, or intro or trans_name, does the same.",
     ),
     fields: str | None = _fields_option(),
 ) -> None:
@@ -329,7 +321,7 @@ def song(
         result = lib.song_details(refs)
     else:
         result = lib.tracks(refs)
-    emit([project(s, keep) for s in _with_comment_counts(lib, result, keep)])
+    emit([project(s, keep) for s in with_extras(lib, result, keep)])
 
 
 @app.command()
@@ -346,7 +338,7 @@ def search(
     lib = _library()  # logged out, every search type comes back empty (checked live), so require login
     result = lib.search(query, kind=type_, page=page, limit=limit)
     if songs and keep:
-        result["results"] = _with_comment_counts(lib, result["results"], keep)
+        result["results"] = with_extras(lib, result["results"], keep)
     result["results"] = [project(r, keep) for r in result["results"]]
     emit(result)
 
@@ -363,7 +355,7 @@ def album(
     keep = _song_fields(fields)
     lib = _library(required=False)
     result = lib.album(album_mid.strip(), limit=limit)
-    result["songs"] = [project(s, keep) for s in _with_comment_counts(lib, result["songs"], keep)]
+    result["songs"] = [project(s, keep) for s in with_extras(lib, result["songs"], keep)]
     emit(result)
 
 
@@ -377,8 +369,10 @@ def match(
 ) -> None:
     """Find which of your songs show up in popular public playlists for some keywords (candidates, not answers)."""
     keep = select_fields(fields, models.MATCH_DEFAULT, models.MATCH_FIELDS)
-    result = _library().match_public(keywords, lists=lists, per_list=per_list)
-    result["matches"] = [project(s, keep) for s in result["matches"] if s["hits"] >= min_hits]
+    lib = _library()
+    result = lib.match_public(keywords, lists=lists, per_list=per_list)
+    hits = [s for s in result["matches"] if s["hits"] >= min_hits]
+    result["matches"] = [project(s, keep) for s in with_extras(lib, hits, keep)]
     result["count"] = len(result["matches"])
     emit(result)
 
@@ -408,7 +402,9 @@ def lyrics(song_ref: str = typer.Argument(..., metavar="SONG")) -> None:
 @app.command()
 def export(out: Path | None = typer.Option(None, help="Directory to write into (default: the data dir).")) -> None:
     """Snapshot your whole library (all playlists with songs, collected playlists and albums) to a JSON file."""
-    data = _library().export()
+    lib = _library()
+    data = lib.export()
+    with_genre_names(lib, [s for p in data["playlists"] for s in p["songs"]])
     directory = (out or exports_dir()).expanduser()
     os.makedirs(directory, exist_ok=True)
     path = directory / f"library-{time.strftime('%Y%m%d-%H%M%S')}.json"

@@ -31,7 +31,7 @@ SONG_DETAIL_FIELDS = ("language_name", "company", "publish_time", "intro", "tran
 SONG_DETAIL_DEFAULT = ("genre_name", *SONG_DETAIL_FIELDS[:3])  # what `--detail` adds
 # Song `genre` code -> the name `get_song_detail_yqq` gives for it. QQ publishes no such table: the detail call
 # returns only the name (under a different id), so each pair was read off a sample song (checked live).
-# Codes 65, 66 and 70 exist, but their sample songs had an empty genre in the detail call too.
+# This only seeds each user's own table, which learns the rest as they use the CLI (`extras.GenreTable`).
 GENRE_NAMES: dict[Any, str] = {
     1: "Pop",
     3: "Jazz",
@@ -105,7 +105,7 @@ def song(raw: dict[str, Any]) -> dict[str, Any]:
         "release_date": raw.get("time_public") or album.get("time_public") or None,
         "language": raw.get("language"),
         "genre": raw.get("genre"),
-        "genre_name": GENRE_NAMES.get(raw.get("genre")),
+        "genre_name": None,  # filled from the user's genre table by `extras.with_genre_names`, when asked for
         "vip": bool(pay.get("pay_play")),
         "bpm": raw.get("bpm") or None,
         "mv": (raw.get("mv") or {}).get("vid") or None,
@@ -223,7 +223,7 @@ def song_detail(raw: dict[str, Any]) -> dict[str, Any]:
 
     out = song(raw.get("track_info") or {})
     out.update(
-        genre_name=", ".join(values("genre")) or out["genre_name"],
+        genre_name=", ".join(values("genre")) or None,
         language_name=", ".join(values("lan")) or None,
         company=", ".join(values("company")) or None,
         publish_time=", ".join(values("pub_time")) or None,
