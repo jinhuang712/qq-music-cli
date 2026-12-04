@@ -19,7 +19,7 @@ from .api import SEARCH_TYPES, Library
 from .auth import CredentialStore, credential_from_cookies, parse_cookie_text
 from .client import Client
 from .errors import AuthError, QQMusicError, UsageError
-from .extras import with_extras, with_genre_names
+from .extras import SONG_FIELDS_HELP, with_extras, with_genre_names
 from .login_ui import LoginPage
 from .models import project, read_song_refs, parse_song_ref, select_fields
 from .paths import data_dir, exports_dir
@@ -240,7 +240,7 @@ def show(
     playlist: str = typer.Argument(..., help="Name, dir_id, tid, or `liked`. Any public tid works too."),
     offset: int = typer.Option(0, help="Skip this many songs."),
     limit: int | None = typer.Option(None, help="Return at most this many songs (default: all)."),
-    fields: str | None = _fields_option("Applies to the songs, e.g. +release_date,bpm."),
+    fields: str | None = _fields_option(SONG_FIELDS_HELP),
 ) -> None:
     """List the songs in a playlist, after the playlist's own details."""
     keep = _song_fields(fields)
@@ -254,7 +254,7 @@ def show(
 @app.command()
 def liked(
     limit: int | None = typer.Option(None, help="Return at most this many songs (default: all)."),
-    fields: str | None = _fields_option("Applies to the songs."),
+    fields: str | None = _fields_option(SONG_FIELDS_HELP),
 ) -> None:
     """List the songs in 我喜欢."""
     show(playlist="liked", offset=0, limit=limit, fields=fields)
@@ -308,7 +308,7 @@ def song(
         help="Add genre_name, language_name, company and publish_time (one extra call per song; genre_name "
         "alone comes from genres.json). Asking for any other of those, or intro or trans_name, does the same.",
     ),
-    fields: str | None = _fields_option(),
+    fields: str | None = _fields_option(SONG_FIELDS_HELP),
 ) -> None:
     """Show song metadata (album, duration, release date, language, genre)."""
     refs = read_song_refs(songs or [], _stdin_text(stdin))
@@ -347,7 +347,7 @@ def search(
 def album(
     album_mid: str = typer.Argument(..., metavar="ALBUM_MID", help="The album's 14-character mid."),
     limit: int | None = typer.Option(None, min=1, help="Return at most this many songs (default: all)."),
-    fields: str | None = _fields_option("Applies to the songs."),
+    fields: str | None = _fields_option(SONG_FIELDS_HELP),
 ) -> None:
     """Show an album (description, type, label, awards) and its songs."""
     if not models.MID_RE.match(album_mid.strip()):
@@ -365,7 +365,7 @@ def match(
     lists: int = typer.Option(8, min=1, max=30, help="Public playlists to read per keyword."),
     per_list: int = typer.Option(300, min=1, help="Read at most this many songs from each."),
     min_hits: int = typer.Option(1, min=1, help="Keep songs found in at least this many lists."),
-    fields: str | None = _fields_option("Defaults: id, type, name, artist, url, hits, in."),
+    fields: str | None = _fields_option("Defaults: id, type, name, artist, url, hits, in. Also: genre_name."),
 ) -> None:
     """Find which of your songs show up in popular public playlists for some keywords (candidates, not answers)."""
     keep = select_fields(fields, models.MATCH_DEFAULT, models.MATCH_FIELDS)

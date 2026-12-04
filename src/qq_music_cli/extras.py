@@ -17,6 +17,8 @@ if TYPE_CHECKING:
 
 # Sample songs tried for a code whose detail call keeps coming back without a genre, before giving up on it.
 MAX_TRIES = 3
+# `--fields` help of the song-list commands, so users find the costly or stateful fields here.
+SONG_FIELDS_HELP = "Applies to the songs, e.g. +genre_name for the genre as text (from genres.json in the data dir)."
 
 
 def with_extras(lib: Library, songs: list[dict[str, Any]], keep: Iterable[str]) -> list[dict[str, Any]]:
