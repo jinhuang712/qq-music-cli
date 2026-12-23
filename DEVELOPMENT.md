@@ -25,7 +25,13 @@ codex plugin add qq-music@qq-music
 
 测试全部离线运行，不会访问 QQ 音乐，也不会碰钥匙串。
 
-推送到 `master` 或提交 PR 时，GitHub Actions 会在 macOS 上用 Python 3.11 和 3.13 跑 ruff 和全部测试，配置在 `.github/workflows/test.yml`。
+推送到 `master` 或提交 PR 时，GitHub Actions 会在 Linux 上用 Python 3.11 和 3.13 跑 ruff 和测试，配置在 `.github/workflows/test.yml`。目标是 30 秒内出结果，所以不用 macOS：它的机器常常要排队。
+
+macOS 上的测试每周一自动跑一次，配置在 `.github/workflows/macos.yml`。发布前手动跑一次：
+
+```bash
+gh workflow run macos.yml
+```
 
 - **接口层**：用模拟服务器覆盖请求的组装、错误映射，以及读写和撤销流程。
 - **登录**：用抓到的真实「等待扫码」响应作为样本，把 QQ 和微信两条流程从头走到尾。

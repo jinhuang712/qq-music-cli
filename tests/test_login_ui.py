@@ -26,6 +26,18 @@ def page():
     p.close(linger=0)
 
 
+def test_start_does_not_look_up_a_host_name(monkeypatch):
+    """HTTPServer asks DNS for the name of 127.0.0.1, which takes many seconds on some networks."""
+
+    def fail(*_):
+        raise AssertionError("looked up a host name")
+
+    monkeypatch.setattr("socket.getfqdn", fail)
+    p = LoginPage()
+    p.start()
+    p.close(linger=0)
+
+
 def test_serves_page_status_and_qr(page):
     status, ctype, body = get(page.url)
     assert status == 200 and ctype.startswith("text/html")

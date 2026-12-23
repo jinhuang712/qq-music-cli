@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import secrets
 import shutil
+import socketserver
 import subprocess
 import sys
 import tempfile
@@ -121,13 +122,20 @@ timer = setInterval(tick, 800); tick();
 """
 
 
+class LocalServer(ThreadingHTTPServer):
+    def server_bind(self) -> None:
+        """HTTPServer asks DNS for the name of 127.0.0.1 here, which takes many seconds on some networks."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = "127.0.0.1", self.server_address[1]
+
+
 class LoginPage:
     def __init__(self) -> None:
         self.token = secrets.token_urlsafe(12)
         self._lock = threading.Lock()
         self._state: dict[str, Any] = {"status": "starting", "qr_version": -1}
         self._qr: tuple[bytes, str] | None = None
-        self._server: ThreadingHTTPServer | None = None
+        self._server: LocalServer | None = None
         self._browser: subprocess.Popen[bytes] | None = None
         self._profile: str | None = None
 
@@ -186,7 +194,7 @@ class LoginPage:
             def log_message(self, format: str, *args: Any) -> None:  # noqa: A002  keep stderr clean
                 pass
 
-        self._server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self._server = LocalServer(("127.0.0.1", 0), Handler)
         threading.Thread(target=self._server.serve_forever, daemon=True).start()
         return self.url
 
