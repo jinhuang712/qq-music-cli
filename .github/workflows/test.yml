@@ -14,8 +14,8 @@ concurrency:
 
 jobs:
   test:
-    # The tests are offline and replace the Keychain, so Linux can run them. macOS has its own workflow, macos.yml:
-    # its runners can keep a push waiting for 15 minutes.
+    # The tests are offline and replace the Keychain, so Linux can run them. GitHub's macOS runners can keep a push
+    # waiting for 15 minutes, and the maintainer works on macOS.
     runs-on: ubuntu-latest
     timeout-minutes: 5
     strategy:
