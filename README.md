@@ -4,10 +4,10 @@
 
 <br>
 
-[![License: MIT](https://img.shields.io/github/license/jinhuang712/qq-music-cli?color=6d5dfc&labelColor=17151f)](LICENSE)
-![macOS](https://img.shields.io/badge/platform-macOS-6d5dfc?labelColor=17151f)
-![agents](https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Pi%20%C2%B7%20OpenCode-ff6fb5?labelColor=17151f)
-[![Pages](https://img.shields.io/badge/主页-jinhuang712.github.io-ffd166?labelColor=17151f)](https://jinhuang712.github.io/qq-music-cli/)
+[![License: MIT](https://img.shields.io/github/license/jinhuang712/qq-music-cli?color=31c27c&labelColor=10231a)](LICENSE)
+![macOS](https://img.shields.io/badge/platform-macOS-31c27c?labelColor=10231a)
+![agents](https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Pi%20%C2%B7%20OpenCode-0c7f48?labelColor=10231a)
+[![Pages](https://img.shields.io/badge/主页-jinhuang712.github.io-ffdc00?labelColor=10231a)](https://jinhuang712.github.io/qq-music-cli/)
 
 **🎧 对 agent 说一句话，整理好你的 QQ 音乐曲库。每一次改动，都能先预演、再撤销。**
 
